@@ -37,7 +37,25 @@ progress{appearance:none;border:0;background:#ffffffaa;width:100%;height:7px;bor
 progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:#d9547b;border-radius:10px}
 li{display:flex;justify-content:space-between;text-align:left;border-bottom:1px solid #e9d6cc;padding:12px 0;gap:10px;overflow-wrap:anywhere}ul{padding:0}
 h2{font-size:28px;letter-spacing:-1px;margin:12px 0}
-#reading{padding:16px;background:#d3eed8;border-radius:24px}
+#directions{display:flex;gap:8px;margin:16px auto 0;padding:0;background:none;align-items:center;font-size:14px}
+#directions span{border-radius:30px;padding:7px 14px}
+.good{background:#bcebd1}.skip{background:#ffdbb8}
+@media(orientation:portrait){
+#stage.right{transform:translateY(100dvh) rotate(-90deg);padding:14px max(24px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape){#rotate{display:none}}
+#rotate{font-size:23px;background:none;padding:6px 14px}
+footer button{font-size:16px;min-width:112px}
+header button{font-size:22px;padding:5px 15px}
+#clock{position:absolute;left:50%;transform:translateX(-50%)}
+.grid{margin-top:24px}
+.times{border-radius:24px;background:#f6ebdd;padding:4px;gap:0}
+.times button{font-weight:800}
+.link{text-decoration:none;color:#745968}
+body:has(#stage){overflow:hidden;overscroll-behavior:none}
+#stage{touch-action:none}
+@media(orientation:landscape) and (max-height:550px){#directions{display:inline-flex;margin:6px}.grid{margin-top:10px}}
+
 #hint:empty{display:none}
 @media(max-width:370px){.deck{font-size:13px;gap:5px}.deck svg{width:28px}main{padding-inline:13px}}
 @media(max-height:740px){.hero{width:80px}.deck{min-height:48px;padding-block:6px}.times{margin:13px 0}}
@@ -55,7 +73,7 @@ const packs={
 '🛸 Objets':'Parapluie|Grille-pain|Brosse à dents|Télescope|Tire-bouchon|Imprimante 3D|Raquette|Marteau|Piano|Boussole|Lampe de poche|Télécommande|Réveil|Miroir|Sac à dos|Escabeau|Cadenas|Séchoir à cheveux|Moulin à café|Tente|Réfrigérateur|Casque de vélo|Pelle|Dés à jouer|Tapis roulant|Baignoire|Tournevis|Aspirateur|Mitaine|Balançoire',
 '✎ Mes mots':''}
 const $=id=>document.getElementById(id),app=$('app'),names=Object.keys(packs)
-let choice=0,duration=60,custom='',mode='',phase='',timer,deck,rows,score,end,armed,neutral,held,sign,latest=0,flip=1,release
+let choice=0,duration=60,custom='',mode='',phase='',timer,deck,rows,score,end,armed,neutral,held,sign,latest=0,flip=-1,release
 try{custom=localStorage.basculeWords||''}catch{}
 function stop(){
  clearInterval(timer);window.removeEventListener('deviceorientation',motion)
@@ -81,53 +99,83 @@ function icon(i){let [,fill,d]=drawings[i];return `<svg aria-hidden="true" viewB
 function label(i){return names[i].split(' ').slice(1).join(' ')}
 function menu(){
  stop();phase='menu'
- app.innerHTML=`<main>${hero}<h1>Bascule !</h1><p>Tes amis donnent les indices. Tu devines !</p>
+ app.innerHTML=`<main>${hero}<h1>Bascule !</h1>
  <div class="grid">${names.map((n,i)=>`<button class="deck" style="--c:${drawings[i][0]}" onclick="pick(${i})">${icon(i)}${label(i)}</button>`).join('')}</div>
  <textarea id="custom" rows="3" placeholder="Un mot par ligne ou séparé par des virgules" aria-label="Mes mots"></textarea>
- <div class="times"><span>Durée</span>${[30,60,90,120].map(t=>`<button aria-pressed="${t===duration}" onclick="duration=${t};document.querySelectorAll('.times button').forEach(b=>b.setAttribute('aria-pressed',b===this))">${t} s</button>`).join('')}</div>
- <p id="hint"></p><button class="go" onclick="start(true)">Jouer →</button><button class="link" onclick="start(false)">Mode tactile</button></main>`
+ <div class="times">${[30,60,90,120].map(t=>`<button aria-pressed="${t===duration}" onclick="duration=${t};document.querySelectorAll('.times button').forEach(b=>b.setAttribute('aria-pressed',b===this))">${t} s</button>`).join('')}</div>
+ <p id="hint"></p><button class="go" onclick="start(true)">Jouer</button><button id="directions" aria-label="Inverser les gestes" onclick="reverseGestures()"></button><button class="link" onclick="start(false)">Mode tactile</button></main>`
  $('custom').value=custom;$('custom').oninput=e=>{custom=e.target.value;try{localStorage.basculeWords=custom}catch{}}
- pick(choice)
+ updateDirections();pick(choice)
+}
+try{if(localStorage.basculeDirection==='down')flip=1}catch{}
+function updateDirections(){
+ $('directions').innerHTML='<span class="good">'+(flip<0?'↑':'↓')+' Trouvé</span> ⇄ <span class="skip">'+(flip<0?'↓':'↑')+' Passe</span>'
+}
+function reverseGestures(){
+ flip*=-1;updateDirections()
+ try{localStorage.basculeDirection=flip===1?'down':'up'}catch{}
 }
 function pick(i){
  choice=i;document.querySelectorAll('.deck').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  $('custom').hidden=i!==7
- $('hint').textContent=i===3?'Tes amis miment en silence.':''
+ $('hint').textContent=''
 }
 async function start(gestures){
  deck=[...new Set((choice===7?custom:choice?packs[names[choice]]:Object.values(packs).join('|')).split(/[|,\n]/).map(s=>s.trim()).filter(Boolean))]
  if(!deck.length){$('hint').textContent='Ajoute au moins un mot.';return}
  for(let i=deck.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- mode=gestures;rows=[];score=0;latest=0;flip=1
+ mode=gestures;rows=[];score=0;latest=0;center=null;filtered=null;manual=false
  if(!mode)return countdown()
  try{
  if(!window.DeviceOrientationEvent||DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error()
- }catch{ $('hint').textContent='Capteurs indisponibles. Autorise les mouvements dans Safari ou joue sans capteurs.';return }
- phase='test';window.addEventListener('deviceorientation',motion)
- app.innerHTML=`<main>${hero}<h2>À toi de jouer !</h2><p>Tourne ton téléphone à l’horizontale, haut du téléphone à gauche. Pose-le contre ton front, écran vers tes amis.</p>
- <h2 id="reading">En attente…</h2><small id="status">↓ Vers le sol pour valider<br>↑ Vers le plafond pour passer</small><br>
- <button class="link" onclick="flip*=-1">Inverser les gestes</button>
- <button class="go" onclick="countdown()">Commencer dans 5 s</button>
- <button class="link" onclick="menu()">Retour</button></main>`
+ }catch{ $('hint').textContent='Capteurs bloqués. Essaie le mode tactile.';return }
+ window.addEventListener('deviceorientation',motion)
+ countdown()
+}
+let center=null,filtered=null,manual=false
+function rotateBoard(){
+ manual=true
+ $('stage').classList.toggle('right')
 }
 function motion(e){
- if(e.beta==null||e.gamma==null)return
- let now=performance.now(),z=Math.cos(e.beta*Math.PI/180)*Math.cos(e.gamma*Math.PI/180)*flip
+ if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma)||!$('stage'))return
+ const now=performance.now(),rad=Math.PI/180
+ const side=Math.cos(e.beta*rad)*Math.sin(e.gamma*rad)
+ if(!manual&&Math.abs(side)>.74)$('stage').classList.toggle('right',side>0)
+ const angle=Math.asin(Math.cos(e.beta*rad)*Math.cos(e.gamma*rad))/rad
+ const gap=now-latest
+ if(gap>350){reset();filtered=null}
  latest=now
- let dir=z<-.56?1:z>.56?-1:0
- if(phase==='test'){$('reading').textContent=dir===1?'✓ Trouvé !':dir===-1?'↷ Passe !':Math.abs(z)<.31?'Prêt !':'Continue…';return}
+ filtered=filtered===null?angle:filtered+(angle-filtered)*(1-Math.exp(-gap/42))
+ if(Math.abs(side)<.38&&Math.abs(angle)<42){reset();return}
+ if(phase==='count'){
+   if(Math.abs(side)>.8&&Math.abs(filtered)<20)center=filtered
+   return
+ }
  if(phase!=='play'&&phase!=='feedback')return
- if(Math.abs(z)<.31){neutral??=now;if(now-neutral>130)armed=true}else neutral=null
- if(phase==='feedback'||!armed||!dir||dir!==sign){sign=dir;held=now;return}
- if(now-held>=95)answer(dir===1)
+ if(center===null){
+   if(Math.abs(filtered)>21)return
+   center=filtered
+ }
+ const delta=filtered-center
+ if(Math.abs(delta)<14){
+   neutral??=now
+   if(now-neutral>=105){
+     armed=true
+     center=Math.max(-20,Math.min(20,center+delta*.04))
+   }
+ }else neutral=null
+ const dir=delta*flip<-31?1:delta*flip>31?-1:0
+ if(phase==='feedback'||!armed||!dir){sign=0;return}
+ if(sign!==dir){sign=dir;held=now;return}
+ if(now-held>=65)answer(dir===1)
 }
 function reset(){armed=false;neutral=null;held=0;sign=0}
 function countdown(){
- if(phase==='test'&&(!latest||performance.now()-latest>1800)){$('status').textContent='Aucun signal. Bouge le téléphone ou reviens au mode tactile.';return}
  phase='count';reset()
  navigator.wakeLock?.request('screen').then(x=>{if(phase==='menu'||phase==='done')x.release();else release=x}).catch(()=>{})
- app.innerHTML=`<div id="stage"><header><button onclick="finish()" aria-label="Quitter">×</button><span id="clock"></span><b id="points">✓ 0</b></header><progress id="bar" max="${duration}" value="${duration}"></progress><div id="face"><div id="word"></div></div><footer><button onclick="answer(false)">↑ Passe</button><button onclick="answer(true)">↓ Trouvé</button></footer></div>`
- end=performance.now()+(mode?5000:3000);timer=setInterval(tick,50);tick()
+ app.innerHTML=`<div id="stage" class="right"><header><button onclick="finish()" aria-label="Quitter">×</button><span id="clock"></span><b id="points">✓ 0</b></header><progress id="bar" max="${duration}" value="${duration}"></progress><div id="face"><div id="word"></div></div><footer><button onclick="answer(false)" class="skip">${mode?(flip<0?"↓ ":"↑ "):""}Passe</button><button id="rotate" aria-label="Retourner l’écran" onclick="rotateBoard()">⟳</button><button class="good" onclick="answer(true)">${mode?(flip<0?"↑ ":"↓ "):""}Trouvé</button></footer></div>`
+ end=performance.now()+(3000);timer=setInterval(tick,50);tick()
 }
 function fit(){
  let w=$('word'),f=$('face');if(!w)return
@@ -141,7 +189,7 @@ let next
 function tick(){
  let now=performance.now()
  if(phase==='count'){
- if(now<end){$('clock').textContent=mode?'Sur ton front !':'À l’horizontale !';show(String(Math.ceil((end-now)/1000)));return}
+ if(now<end){$('clock').textContent=label(choice);show(String(Math.ceil((end-now)/1000)));return}
  phase='play';end=now+duration*1000
  }
  if(phase==='feedback'&&now>=next){
@@ -158,13 +206,13 @@ function answer(ok){
  if(performance.now()>=end)return finish()
  phase='feedback';reset();rows.push([deck.pop(),ok]);score+=+ok
  $('points').textContent='✓ '+score;$('stage').style.background=ok?'#bcebd1':'#ffcb95';$('stage').style.color='#422d3a'
- show(ok?'Trouvé !':'Passe !');next=performance.now()+650
+ show(ok?'✓ Trouvé':'Passé');next=performance.now()+480
 }
 function finish(){
- if(phase==='count')return menu()
+ if(phase==='count'||!rows.length)return menu()
  phase='done';stop()
  app.innerHTML=`<main>${hero}<h2>${label(choice)}</h2><h1><b>${score}</b> / ${rows.length}</h1><p>${score>1?'mots trouvés':'mot trouvé'} · ${rows.length-score} passé${rows.length-score>1?'s':''}</p>
- <button class="go" onclick="start(mode)">Rejouer</button><button class="link" onclick="menu()">Changer de catégorie</button><ul id="list"></ul></main>`
+ <button class="go" onclick="start(mode)">Rejouer</button><button class="link" onclick="menu()">Menu</button><ul id="list"></ul></main>`
  rows.forEach(([s,ok])=>{let li=document.createElement('li');li.textContent=s;let tag=document.createElement('b');tag.textContent=ok?'✓':'Passé';if(!ok)tag.style.color='#ad4359';li.append(tag);$('list').append(li)})
 }
 menu()
