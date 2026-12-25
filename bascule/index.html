@@ -1061,7 +1061,7 @@ function paint(message=''){
  const status={},rank=['miss','near','hit']
  const row=(word,marks=[])=>'<div class="tiles">'+Array.from(goal,(_,j)=>`<span class="${marks[j]||''}">${word[j]||''}</span>`).join('')+'</div>'
  if(ladder){
- $('board').innerHTML=`<div class="goal">${played[0]} → ${goal}</div><small>Minimum ${optimal} coups</small><div class="track">${played.map(w=>'<span class="chain">'+w+'</span>').join('')}</div>${finished?'':row(entry)}`
+ $('board').innerHTML=`<div class="goal">${played[0]} → ${goal}</div><div class="track">${played.map(w=>'<span class="chain">'+w+'</span>').join('')}</div>${finished?'':row(entry)}`
  const track=document.querySelector('.track');track.scrollTop=track.scrollHeight
  }else{
  $('board').innerHTML=Array.from({length:6},(_,i)=>{
