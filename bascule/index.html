@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="fr-CA"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff8ec">
+<meta name="theme-color" content="#fff9e9">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Bascule ! • Jeu de devinettes</title>
+<title>Jeux de poche</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#fff8ec;color:#422d3a;font:600 16px ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;text-align:center;touch-action:manipulation}
+*{box-sizing:border-box}body{margin:0;background:#fff9e9;color:#422d3a;font:600 16px ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;text-align:center;touch-action:manipulation}
 main{margin:auto;max-width:490px;padding:max(18px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
 h1{font-size:clamp(42px,12vw,62px);letter-spacing:-.065em;line-height:1.1;margin:0;font-weight:1000;transform:rotate(-3deg)}b{color:#b33e62}
 p{line-height:1.4;margin:12px 0 18px;font-size:15px}
@@ -60,6 +60,32 @@ body:has(#stage){overflow:hidden;overscroll-behavior:none}
 @media(max-width:370px){.deck{font-size:13px;gap:5px}.deck svg{width:28px}main{padding-inline:13px}}
 @media(max-height:740px){.hero{width:80px}.deck{min-height:48px;padding-block:6px}.times{margin:13px 0}}
 @media(orientation:landscape) and (max-height:550px){main{max-width:790px;padding:10px 20px}.grid{grid-template-columns:repeat(4,1fr);margin:10px 0}.hero{display:none}h1{font-size:34px}.times{max-width:360px;margin:8px auto}.go{max-width:360px;padding:8px}.link{padding:12px}p{margin:6px}h2{margin:6px}}
+:root{--ink:#192450;--paper:#fff9e9;--blue:#304bc4;--gold:#ffda65}
+body{color:var(--ink);background:var(--paper);background-image:radial-gradient(#19245015 .75px,transparent .9px);background-size:9px 9px}
+.shelf{max-width:960px;padding-inline:6vw}
+.mast,.stamp,.caption,.nav{display:flex;align-items:center;justify-content:space-between}
+.mast,.nav{border-bottom:2px solid;margin:10px auto 23px;padding-bottom:11px}
+.mast strong,.caption strong,h1,.nav strong{font:bold italic 35px/1 Georgia,serif;letter-spacing:-.065em}
+.mast>span{font-size:36px;color:#ec5236}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+.box{display:block;max-width:405px;width:100%;margin:auto;padding:18px 19px 22px;background:var(--gold);border:2.5px solid;border-radius:13px;box-shadow:3px 7px 0 var(--ink);text-align:left}
+.stamp, .caption small{font: bold 12px/1.2 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;color:var(--ink)}
+.cover{display:block;width:100%;margin:7% auto 5%}
+.caption{border-top:2px solid;padding-top:14px;gap:6px}
+.caption strong{display:block;font-size:clamp(37px,12vw,58px);margin-top:4px}
+.arrow{background:var(--ink);color:var(--paper);font-size:31px;text-align:center;width:52px;height:52px;line-height:46px;border-radius:50%}
+.nav button{background:none;padding:10px 0;font-weight:800}
+.nav strong{font-size:34px}
+.deck{border-radius:10px;background:var(--paper);border:1.5px solid #19245066}
+.deck[aria-pressed=true]{border:2px solid var(--ink);background:var(--gold);box-shadow:2px 3px var(--ink)}
+.deck[aria-pressed=true]:after,.times [aria-pressed=true]{background:var(--ink)}
+.times{border-radius:10px;background:#ede7d9}.times button{border-radius:8px}
+.go{border-radius:10px;border-color:var(--ink);color:white;background:var(--blue);box-shadow:2px 4px var(--ink)}
+#stage{background:#fff5d4}
+progress::-webkit-progress-value{background:var(--blue)}
+#points,b{color:var(--ink)}
+h1{transform:none;font-size:54px}
+@media(orientation:landscape) and (max-height:550px){.nav,.mast{margin:0 auto 8px;padding:0 0 5px}.box{max-width:540px;display:grid;grid-template-columns:40% 60%;padding:10px}.stamp{grid-column:1/3}.caption{border:0}.cover{max-height:42dvh}.nav strong{font-size:28px}}
 </style>
 <body><div id="app"></div>
 <script>
@@ -97,9 +123,30 @@ const drawings=[
 ['#eee5dc','#fff','M7 5H27L34 12V36H7Z M26 5V13H34']]
 function icon(i){let [,fill,d]=drawings[i];return `<svg aria-hidden="true" viewBox="0 0 40 40" stroke="#422d3a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path fill="${fill}" d="${d}"/><path fill="none" d="${i===4?'M9 19h6m-3-3v6m14-2h1m3-3h1':'M15 20v2m10-2v2'} M18 24q2 3 4 0"/></svg>`}
 function label(i){return names[i].split(' ').slice(1).join(' ')}
+const cover=`<svg viewBox="0 0 340 244" aria-hidden="true" class="cover">
+<g fill="#ff6448" stroke="none"><path d="M166 15l16 31 46-39-4 51 77-22-43 59 73 13-67 29 54 38-75-3 12 49-66-22-31 36-24-45-85 26 38-53-72 1 55-39L7 94l62-3-35-62 76 37 3-61 35 47Z"/></g>
+<g stroke="#192450" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="#fff9e6" transform="rotate(-8 170 145)">
+<path d="M103 115C19 -1 107 -33 143 86L173 84C180 -20 264 -8 211 99C282 121 280 217 184 222C55 235 44 158 103 115Z"/>
+<path d="M97 39Q99 54 120 88M214 38L193 87" fill="none" stroke="#ff9681" stroke-width="12"/>
+<rect x="86" y="83" width="158" height="67" rx="13" fill="#192450"/>
+<rect x="82" y="78" width="158" height="66" rx="12" fill="#354fce"/>
+<rect x="97" y="85" width="134" height="52" rx="7" fill="#fff6d7" stroke-width="2"/>
+<text x="164" y="123" font-size="34" font-family="Georgia,serif" font-style="italic" font-weight="bold" fill="#192450" stroke="none" text-anchor="middle">Lapin</text>
+<path d="M92 105v10M142 161v10m54-11v10M159 177q9 9 18 0" fill="none" stroke-width="6"/>
+<path d="M119 179h9m81-2h9" stroke="#ff9d83" stroke-width="9"/>
+<path d="M86 120C65 74 31 123 57 171Q79 204 97 161C128 127 106 110 86 120Z M242 119C250 79 290 104 277 153Q261 204 235 157C207 124 218 108 242 119Z"/>
+<path d="M76 119l6 11m172-13-4 12" fill="none"/></g>
+<path d="M42 64l4 13 13 5-13 5-4 14-5-14-13-5 13-5Z M296 144l5 14 14 5-14 5-5 14-5-14-14-5 14-5Z" fill="#fff9e6" stroke="#192450" stroke-width="3"/></svg>`
+const games=[{title:'Bascule !',genre:'Devinettes',players:'2 joueurs et +',art:cover,open:menu}]
+function shelf(){
+ stop();phase='shelf'
+ app.innerHTML=`<main class="shelf"><div class="mast"><strong>Jeux de poche</strong><span aria-hidden="true">✳︎</span></div>
+ <div class="games">${games.map((game,i)=>`<button class="box" onclick="games[${i}].open()"><span class="stamp"><span>Nº ${String(i+1).padStart(2,'0')}</span><span>${game.players}</span></span>${game.art}<span class="caption"><span><small>${game.genre}</small><strong>${game.title}</strong></span><span class="arrow">→</span></span></button>`).join('')}</div>
+ </main>`
+}
 function menu(){
  stop();phase='menu'
- app.innerHTML=`<main>${hero}<h1>Bascule !</h1>
+ app.innerHTML=`<main><div class="nav"><button onclick="shelf()">← Jeux</button><strong>Bascule !</strong></div>
  <div class="grid">${names.map((n,i)=>`<button class="deck" style="--c:${drawings[i][0]}" onclick="pick(${i})">${icon(i)}${label(i)}</button>`).join('')}</div>
  <textarea id="custom" rows="3" placeholder="Un mot par ligne ou séparé par des virgules" aria-label="Mes mots"></textarea>
  <div class="times">${[30,60,90,120].map(t=>`<button aria-pressed="${t===duration}" onclick="duration=${t};document.querySelectorAll('.times button').forEach(b=>b.setAttribute('aria-pressed',b===this))">${t} s</button>`).join('')}</div>
@@ -124,7 +171,7 @@ async function start(gestures){
  deck=[...new Set((choice===7?custom:choice?packs[names[choice]]:Object.values(packs).join('|')).split(/[|,\n]/).map(s=>s.trim()).filter(Boolean))]
  if(!deck.length){$('hint').textContent='Ajoute au moins un mot.';return}
  for(let i=deck.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- mode=gestures;rows=[];score=0;latest=0;center=null;filtered=null;manual=false
+ mode=gestures;rows=[];score=0;latest=0;center=null;sideLock=sideCandidate=0;manual=false
  if(!mode)return countdown()
  try{
  if(!window.DeviceOrientationEvent||DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error()
@@ -132,7 +179,7 @@ async function start(gestures){
  window.addEventListener('deviceorientation',motion)
  countdown()
 }
-let center=null,filtered=null,manual=false
+let center=null,manual=false,sideLock=0,sideSince=0,sideCandidate=0
 function rotateBoard(){
  manual=true
  $('stage').classList.toggle('right')
@@ -140,35 +187,41 @@ function rotateBoard(){
 function motion(e){
  if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma)||!$('stage'))return
  const now=performance.now(),rad=Math.PI/180
- const side=Math.cos(e.beta*rad)*Math.sin(e.gamma*rad)
- if(!manual&&Math.abs(side)>.74)$('stage').classList.toggle('right',side>0)
- const angle=Math.asin(Math.cos(e.beta*rad)*Math.cos(e.gamma*rad))/rad
- const gap=now-latest
- if(gap>350){reset();filtered=null}
+ // Gravity projected onto the short edge and the screen normal.
+ const x=Math.cos(e.beta*rad)*Math.sin(e.gamma*rad)
+ const z=Math.cos(e.beta*rad)*Math.cos(e.gamma*rad)
  latest=now
- filtered=filtered===null?angle:filtered+(angle-filtered)*(1-Math.exp(-gap/42))
- if(Math.abs(side)<.38&&Math.abs(angle)<42){reset();return}
- if(phase==='count'){
-   if(Math.abs(side)>.8&&Math.abs(filtered)<20)center=filtered
+ if(Math.abs(x)>.8 && Math.abs(z)<.45){
+   const side=Math.sign(x)
+   if(sideCandidate!==side){sideCandidate=side;sideSince=now}
+   if(!sideLock || (side!==sideLock && now-sideSince>450)){
+     sideLock=side
+     if(!manual)$('stage').classList.toggle('right',x>0)
+     center=null;reset()
+   }
+ }else sideCandidate=0
+ if(!sideLock || Math.hypot(x,z)<.64){reset();return}
+ // Keep the sign past 90 degrees. Never change sides mid-tilt.
+ const angle=Math.atan2(z,x*sideLock)/rad
+ if(center===null){
+   if(Math.abs(angle)>26)return
+   center=Math.max(-16,Math.min(16,angle))
+ }
+ if(phase==="count" && Math.abs(angle)<17)center=angle
+ const delta=angle-center
+ if(Math.abs(delta)<17){
+   if(neutral===null)neutral=now
+   if(now-neutral>=75)armed=true
+   sign=0
    return
  }
- if(phase!=='play'&&phase!=='feedback')return
- if(center===null){
-   if(Math.abs(filtered)>21)return
-   center=filtered
- }
- const delta=filtered-center
- if(Math.abs(delta)<14){
-   neutral??=now
-   if(now-neutral>=105){
-     armed=true
-     center=Math.max(-20,Math.min(20,center+delta*.04))
-   }
- }else neutral=null
- const dir=delta*flip<-31?1:delta*flip>31?-1:0
- if(phase==='feedback'||!armed||!dir){sign=0;return}
- if(sign!==dir){sign=dir;held=now;return}
- if(now-held>=65)answer(dir===1)
+ if(neutral!==null && now-neutral>=75)armed=true
+ neutral=null
+ if(phase!=='play'||!armed||Math.abs(angle)>145||Math.abs(delta)<28){sign=0;return}
+ const dir=Math.sign(delta)
+ if(sign!==dir){sign=dir;held=now}
+ // A large sweep may only produce one sample. Smaller tilts need confirmation.
+ if(Math.abs(delta)>=46 || now-held>=40)answer(dir*flip<0)
 }
 function reset(){armed=false;neutral=null;held=0;sign=0}
 function countdown(){
@@ -190,7 +243,7 @@ function tick(){
  let now=performance.now()
  if(phase==='count'){
  if(now<end){$('clock').textContent=label(choice);show(String(Math.ceil((end-now)/1000)));return}
- phase='play';end=now+duration*1000
+ phase='play';end=now+duration*1000;sign=0
  }
  if(phase==='feedback'&&now>=next){
  if(!deck.length)return finish()
@@ -198,7 +251,7 @@ function tick(){
  }
  if(now>=end)return finish()
  $('bar').value=(end-now)/1000
- $('clock').textContent=(mode&&now-latest>2500?'Tactile · ':'')+Math.ceil((end-now)/1000)+' s'
+ $('clock').textContent=(mode&&!latest?'Tactile · ':'')+Math.ceil((end-now)/1000)+' s'
  if(phase==='play')show(deck.at(-1))
 }
 function answer(ok){
@@ -206,7 +259,7 @@ function answer(ok){
  if(performance.now()>=end)return finish()
  phase='feedback';reset();rows.push([deck.pop(),ok]);score+=+ok
  $('points').textContent='✓ '+score;$('stage').style.background=ok?'#bcebd1':'#ffcb95';$('stage').style.color='#422d3a'
- show(ok?'✓ Trouvé':'Passé');next=performance.now()+480
+ show(ok?'✓ Trouvé':'Passé');next=performance.now()+350
 }
 function finish(){
  if(phase==='count'||!rows.length)return menu()
@@ -215,5 +268,5 @@ function finish(){
  <button class="go" onclick="start(mode)">Rejouer</button><button class="link" onclick="menu()">Menu</button><ul id="list"></ul></main>`
  rows.forEach(([s,ok])=>{let li=document.createElement('li');li.textContent=s;let tag=document.createElement('b');tag.textContent=ok?'✓':'Passé';if(!ok)tag.style.color='#ad4359';li.append(tag);$('list').append(li)})
 }
-menu()
+shelf()
 </script></body></html>
