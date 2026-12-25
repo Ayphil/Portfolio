@@ -200,6 +200,46 @@ button:active{transform:scale(.98)}
 #notice,#notice:empty{height:17px;margin:0}
 .keys{margin:4px 0}
 }
+#board:has(.ladder){min-height:0;align-items:center;display:flex;flex-direction:column;justify-content:center}
+.moves{color:#58635d;font:550 14px system-ui;margin:0 0 14px}
+.ladder{--size:min(14vw,7.4dvh,56px);max-height:clamp(170px,calc(100dvh - 420px),465px);overflow:auto;overscroll-behavior:contain;width:100%;padding:1px 0;scrollbar-width:thin}
+.rung{display:flex;gap:6px;justify-content:center;position:relative;width:fit-content;margin:0 auto 10px}
+.rung:last-child{margin-bottom:0}
+.rung span{display:grid;place-items:center;width:var(--size);height:var(--size);border-radius:7px;background:#eeeee8;font:720 calc(var(--size)*.51)/1 system-ui;color:#292d29}
+.rung .changed{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
+.rung .exact,.review .hit{color:white;background:#397665}
+.rung.start span{background:#e4ebf4;color:#394f68}
+.rung.target span{background:#dcefe5;color:#235c4a}
+.rung.input span{background:transparent;border:1.5px solid #d5d9d3}
+.rung.input .cursor{border:2px solid var(--ink)}
+.ladder .rung:before,.ladder .rung:after{content:'';position:absolute;left:-23px;top:50%;width:2px;height:calc(100% + 10px);background:#d4ded7}
+.ladder .rung:last-child:before{display:none}
+.ladder .rung:after{height:10px;width:10px;left:-27px;transform:translateY(-50%);background:#397665;border-radius:50%}
+.ladder .target:after{background:#bfcac1}
+.ladder .input:after{border:2px solid #397665;background:var(--paper);box-sizing:border-box}
+.summary{width:min(92vw,420px);border:0;border-radius:22px;background:var(--paper);color:var(--ink);max-height:90dvh;padding:0 22px 18px;overscroll-behavior:contain;text-align:center}
+.summary::backdrop{background:#1c29245e;backdrop-filter:blur(4px)}
+.topline{position:sticky;top:0;z-index:2;background:var(--paper);padding:15px 0;border-bottom:1px solid var(--line);font:bold 20px Georgia,serif;letter-spacing:-.04em}
+.topline button{position:absolute;right:-10px;top:4px;background:none;font-size:24px;width:44px;height:44px;padding:0}
+.summary .hero{display:block;width:68px;margin:18px auto 0}
+.summary h2{font:bold 29px Georgia,serif;letter-spacing:-.04em;margin:6px 0}
+.answer{color:#28604f;letter-spacing:.12em;font:700 16px system-ui}
+.stats,.actions,.switch{display:flex;justify-content:center;margin:18px 0;align-items:center}
+.stats div{flex:1;font-size:13px;color:#56615a}
+.stats div+div{border-left:1px solid var(--line)}
+.stats strong{display:block;font:700 22px system-ui;color:var(--ink);margin-bottom:3px}
+.actions{gap:10px;margin-bottom:8px}
+.actions button{border-radius:32px;background:var(--ink);color:white;flex:1}
+.actions .share{color:#205842;background:#dcefe5}
+.switch{border-bottom:1px solid var(--line);margin-top:10px}
+.switch button,.lookup{background:none;font-size:14px;padding:12px 8px;border-radius:0;color:#606a63}
+.switch button[aria-pressed=true]{box-shadow:0 2px #397665;color:#235c4a}
+.review{--size:clamp(33px,5dvh,43px)}.review .rung{margin-bottom:5px;gap:5px}
+.review .miss{background:#757a78;color:white}.review .near{background:#efd080}
+.summary h3{font-size:14px;font-weight:600;margin:20px 0 12px}
+.lookup{color:#235c4a}.shareInfo{font-size:13px;color:#28604f}
+@media(max-height:740px) and (orientation:portrait){.ladder{max-height:calc(100dvh - 370px);--size:min(12vw,6.5dvh)}.moves{margin-bottom:8px}}
+@media(orientation:landscape) and (max-height:550px){.ladder{max-height:calc(100dvh - 100px);--size:min(11dvh,48px)}.summary .hero{display:none}}
 </style>
 <body><div id="app"></div>
 <script>
@@ -1039,7 +1079,7 @@ function route(start,target){
 let ladder,goal,played,entry,finished,optimal,helps
 function sample(list){return list[Math.floor(Math.random()*list.length)]}
 function newRound(type){
- stop();phase='solo';ladder=type;finished=false;helps=0;entry=''
+ document.querySelector('.summary')?.remove();began=performance.now();stop();phase='solo';ladder=type;finished=false;helps=0;entry=''
  if(ladder){
  let path=[]
  for(let k=0;k<40;k++){
@@ -1097,8 +1137,7 @@ async function meanings(word){
  return out
  }finally{clearTimeout(timeout)}
 }
-function defineLast(){
- const w=played.at(-1)
+function defineLast(w=played.at(-1)){
  if(!w)return
  const dialog=document.createElement('dialog')
  dialog.className='meaning'
@@ -1131,12 +1170,76 @@ function defineLast(){
  dialog.showModal();loadMeaning(options[0])
 }
 
+let began,elapsed
+const countLabel=(n,word)=>n+' '+word+(n>1?'s':'')
+function steps(path,active=false){
+ const line=(w,kind,prev)=>'<div class="rung '+kind+'">'+[0,1,2,3].map(j=>{
+ const cls=kind==='input'?(j===w.length?'cursor':''):prev?((w[j]===goal[j]?'exact ':'')+(prev[j]!==w[j]?'changed':'')):''
+ return '<span class="'+cls+'">'+(w[j]||'')+'</span>'
+ }).join('')+'</div>'
+ return path.map((w,i)=>line(w,i?'step':'start',path[i-1])).join('')+(active?line(entry,'input')+line(goal,'target'):'')
+}
+function drawLadder(){
+ const moves=played.length-1
+ $('board').innerHTML=`<div class="moves">${countLabel(moves,'coup')}</div><div class="ladder">${steps(played,!finished)}</div>`
+ const view=$('board').querySelector('.ladder')
+ view.scrollTop=view.scrollHeight
+}
+function conclude(){
+ finished=true
+ elapsed=Math.floor((performance.now()-began)/1000)
+ paint()
+ results()
+}
+function results(){
+ const won=played.at(-1)===goal,moves=played.length-1
+ const best=ladder?route(played[0],goal):[]
+ const headline=ladder?(moves===best.length-1?'Parcours parfait !':'Bien joué !'):!won?'Partie terminée':played.length===1?'Du premier coup !':'Mot trouvé !'
+ const time=Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0')
+ const stats=ladder?[[moves,'Tes coups'],[best.length-1,'Optimal'],[helps,'Indices']]:[[played.length+' / 6','Essais'],[played.at(-1).split('').filter((c,i)=>c===goal[i]).length+' / 5','Bien placées'],[time,'Temps']]
+ const modal=document.createElement('dialog')
+ modal.className='summary'
+ modal.setAttribute('aria-labelledby','headline')
+ modal.innerHTML=`<div class="topline"><span>${games[ladder+1].title}</span><button aria-label="Fermer" onclick="this.closest('dialog').close()">×</button></div>
+ ${hero}<h2 id="headline">${headline}</h2>
+ <div class="answer">${ladder?played[0]+' → ':''}${goal}</div>
+ <div class="stats">${stats.map(([value,name])=>`<div><strong>${value}</strong>${name}</div>`).join('')}</div>
+ <div class="actions"><button class="share">Partager</button><button class="again">Rejouer</button></div>
+ <div class="shareInfo" role="status"></div>
+ ${ladder?'<div class="switch"><button aria-pressed="true">Chemin optimal</button><button aria-pressed="false">Mon chemin</button></div>':'<h3>Mes essais</h3>'}
+ <div class="review"></div>
+ <button class="lookup">Définition</button>`
+ document.body.append(modal)
+ modal.onclose=()=>modal.remove()
+ const review=modal.querySelector('.review')
+ if(ladder){
+ const tabs=modal.querySelectorAll('.switch button')
+ tabs.forEach((tab,i)=>tab.onclick=()=>{
+ tabs.forEach(b=>b.setAttribute('aria-pressed',b===tab))
+ review.innerHTML=steps(i?played:best)
+ })
+ tabs[0].click()
+ }else review.innerHTML=played.map(w=>'<div class="rung">'+feedback(w,goal).map((m,i)=>'<span class="'+m+'">'+w[i]+'</span>').join('')+'</div>').join('')
+ modal.querySelector('.again').onclick=()=>{modal.close();newRound(ladder)}
+ modal.querySelector('.lookup').onclick=()=>defineLast(goal)
+ modal.querySelector('.share').onclick=async()=>{
+ const message=modal.querySelector('.shareInfo')
+ const grid=played.map((w,i)=>ladder?[...w].map((c,j)=>i===0?'🟦':c===goal[j]?'🟩':'⬜').join(''):feedback(w,goal).map(m=>({hit:'🟩',near:'🟨',miss:'⬜'})[m]).join('')).join('\n')
+ const scoreline=ladder?countLabel(moves,'coup')+' · '+countLabel(helps,'indice'):(won?played.length:'X')+'/6'
+ const text='Jeux de poche · '+games[ladder+1].title+' · '+scoreline+'\n'+grid+'\n'+location.origin+location.pathname
+ if(navigator.share)try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(text);message.textContent='Résultat copié'}
+ catch{const area=document.createElement('textarea');area.readOnly=true;area.value=text;message.replaceChildren(area);area.select()}
+ }
+ modal.showModal()
+ modal.scrollTop=0
+}
+
 function paint(message=''){
  const status={},rank=['miss','near','hit']
  const row=(word,marks=[])=>'<div class="tiles">'+Array.from(goal,(_,j)=>`<span class="${marks[j]||''}">${word[j]||''}</span>`).join('')+'</div>'
  if(ladder){
- $('board').innerHTML=`<div class="goal">${played[0]} → ${goal}</div><div class="track">${played.map(w=>'<span class="chain">'+w+'</span>').join('')}</div>${finished?'':row(entry)}`
- const track=document.querySelector('.track');track.scrollTop=track.scrollHeight
+ drawLadder()
  }else{
  $('board').innerHTML=Array.from({length:6},(_,i)=>{
  const w=played[i];if(!w)return row(i===played.length?entry:'')
@@ -1146,7 +1249,7 @@ function paint(message=''){
  }).join('')
  }
  $('notice').textContent=message
- $('controls').innerHTML=finished?'<button class="go" onclick="newRound(ladder)">Rejouer</button>':
+ $('controls').innerHTML=finished?'<button class="go" onclick="results()">Résultats</button>':
  ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map((line,i)=>'<div class="keys">'+[...line].map(c=>`<button class="${status[c]||''}" onclick="press('${c}')">${c}</button>`).join('')+(i===2?'<button class="erase" aria-label="Effacer" onclick="press(&quot;BACKSPACE&quot;)">⌫</button>':'')+'</div>').join('')+
  '<button class="go" onclick="press(&quot;ENTER&quot;)">Valider</button>'+
  ''
@@ -1170,8 +1273,7 @@ function press(key){
  if(ladder&&[...entry].filter((c,i)=>c!==played.at(-1)[i]).length!==1)return paint('Change une seule lettre')
  if(!ladder&&played.includes(entry))return paint('Déjà essayé')
  played.push(entry);entry=''
- if(played.at(-1)===goal){finished=true;return paint(ladder?'Bravo ! '+(played.length-1)+' coups'+(helps?' · '+helps+(helps>1?' indices':' indice'):''):'Bravo ! '+played.length+' / 6')}
- if(!ladder&&played.length===6){finished=true;return paint(goal)}
+ if(played.at(-1)===goal||(!ladder&&played.length===6))return conclude()
  }else if(entry.length<goal.length)entry+=key
  paint()
 }
