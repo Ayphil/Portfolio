@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr-CA"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171431">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Bascule ! • Jeu de devinettes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171431;color:#fff9ec;font:600 17px system-ui,sans-serif;text-align:center;touch-action:manipulation}
+main{margin:auto;max-width:580px;padding: max(18px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom))}
+h1{font:1000 clamp(45px,12vw,72px)/1 system-ui;letter-spacing:-.075em;margin:6px 0 12px;transform:rotate(-4deg);text-shadow:0 5px #7047ea}
+b{color:#dbff62}p{color:#d3cde9;font-size:16px;line-height:1.45}
+button,select,textarea{font:inherit;color:inherit;border:0;border-radius:16px;padding:14px;background:#312b53;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.deck{display:flex;align-items:center;gap:10px;text-align:left;font-size:16px;padding:14px 10px}
+.deck span{font-size:25px}.deck[aria-pressed=true]{background:#7047ea;outline:2px solid #c5b1ff}
+.go{background:#dbff62;color:#171431;font-weight:900;width:100%;font-size:21px;box-shadow:0 5px #87a236}
+small{font-size:13px;color:#cfc6eb}textarea{width:100%;cursor:text;margin-bottom:10px}
+label{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+select{padding:11px} .link{background:transparent;color:#d3cde9;font-size:15px}
+#stage{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right),env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));background:#7047ea;overflow:hidden}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+footer button{flex:1;font-weight:850;background:#171431;color:#ffb6bd}footer button+button{color:#dbff62}
+#face{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center}
+#word{width:100%;font-weight:1000;line-height:1.05;letter-spacing:-.045em;overflow-wrap:normal}
+progress{width:100%;accent-color:#dbff62;height:9px;margin-top:8px}
+li{display:flex;justify-content:space-between;text-align:left;border-bottom:1px solid #473f67;padding:10px 0;gap:10px;overflow-wrap:anywhere}ul{padding:0}
+svg{width:110px;height:72px}h2{font-size:32px;letter-spacing:-1px}meter{width:100%}
+@media(max-height:500px) and (orientation:landscape){main{max-width:800px} .grid{grid-template-columns:repeat(4,1fr)}svg{display:none}h1{font-size:36px}}
+</style>
+<body><div id="app"></div>
+<script>
+const packs={
+'🎲 Mélange':'',
+'🦊 Animaux':'Orignal|Castor|Loutre|Hérisson|Dauphin|Paresseux|Girafe|Panda roux|Morse|Écureuil|Mouffette|Toucan|Flamant rose|Crocodile|Pingouin|Hibou|Lama|Raton laveur|Pieuvre|Autruche|Kangourou|Chauve-souris|Chameau|Hippocampe|Axolotl|Fourmi|Dindon|Koala|Gorille|Caméléon',
+'⚜️ Québec':'Poutine|Cabane à sucre|Dépanneur|Métro de Montréal|Tempête de neige|Cône orange|Tourtière|Tire sur la neige|Chasse-neige|Banc de neige|Cégep|Chalet|Biodôme|Saint-Jean|Nid-de-poule|Mont Royal|Magasinage|Sirop d’érable|Char allégorique|Déménagement du 1er juillet|Patinoire|Tuque|Épluchette de blé d’Inde|Motoneige|Glissade sur tube|Bagel|Pont Jacques-Cartier|Fromage en grains|Déneigement|Télésiège',
+'🎭 À mimer':'Pêcher|Faire du ski|Jouer de la batterie|Changer une couche|Se raser|Marcher sur la lune|Jongler|Éternuer|Traire une vache|Patiner|Gonfler un ballon|Ouvrir un pot coincé|Avaler un moustique|Passer la balayeuse|Faire du yoga|Fuir une abeille|Conduire un autobus|Somnambule|Monter une tente|Pelleter|Faire du surf|Danser le ballet|Couper des oignons|Manger des spaghettis|Faire un selfie|Ramer|Sauter en parachute|Se brosser les dents|Marcher sur de la glace|Éteindre un feu',
+'🎮 Jeux vidéo':'Manette|Boss final|Double saut|Inventaire|Mini-carte|Dragon|Potion de soin|Point de sauvegarde|Coffre au trésor|Écran partagé|Casque de réalité virtuelle|Arc et flèches|Barre de vie|Donjon|Bouclier|Mode multijoueur|Course contre la montre|Monde ouvert|Clavier mécanique|Coup critique|Tutoriel|Piège à loups|Téléportation|Épée légendaire|Écran de chargement|Chapitre secret|Tricheur|Château fort|Carte graphique|Volant de course',
+'🍓 Bouffe':'Sushi|Pain doré|Courge spaghetti|Pomme de terre|Crème glacée|Ail|Beurre d’arachide|Tacos|Lasagne|Mangue|Piment fort|Croissant|Maïs soufflé|Guacamole|Sandwich|Melon d’eau|Ramen|Crêpe|Chocolat chaud|Fondue|Fraise|Cornichon|Bretzel|Pizza|Framboise|Ananas|Omelette|Citron|Biscuit chinois|Brocoli',
+'🛸 Objets':'Parapluie|Grille-pain|Brosse à dents|Télescope|Tire-bouchon|Imprimante 3D|Raquette|Marteau|Piano|Boussole|Lampe de poche|Télécommande|Réveil|Miroir|Sac à dos|Escabeau|Cadenas|Séchoir à cheveux|Moulin à café|Tente|Réfrigérateur|Casque de vélo|Pelle|Dés à jouer|Tapis roulant|Baignoire|Tournevis|Aspirateur|Mitaine|Balançoire',
+'✎ Mes mots':''}
+const $=id=>document.getElementById(id),app=$('app'),names=Object.keys(packs)
+let choice=0,duration=60,custom='',mode='',phase='',timer,deck,rows,score,end,armed,neutral,held,sign,latest=0,flip=1,release
+try{custom=localStorage.basculeWords||''}catch{}
+function stop(){
+ clearInterval(timer);window.removeEventListener('deviceorientation',motion)
+ release?.release();release=null
+}
+function menu(){
+ stop();phase='menu'
+ app.innerHTML=`<main><svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#171431" stroke-width="4"><rect x="18" y="12" width="82" height="56" rx="13" fill="#ff907b" transform="rotate(-14 60 40)"/><rect x="23" y="10" width="82" height="56" rx="13" fill="#dbff62" transform="rotate(9 60 40)"/><path d="M49 23v12m29-8v12M51 44q9 16 21 3" fill="none" stroke-linecap="round"/></g></svg>
+ <h1>BASCULE<b>!</b></h1><p>Ton front, leurs indices. Devine le mot !</p>
+ <div class="grid">${names.map((n,i)=>`<button class="deck" onclick="pick(${i})"><span>${n.split(' ')[0]}</span>${n.slice(n.indexOf(' ')+1)}</button>`).join('')}</div>
+ <textarea id="custom" rows="4" placeholder="Un mot par ligne ou séparé par des virgules" aria-label="Mes mots"></textarea>
+ <label>Durée de la manche<select onchange="duration=+this.value">${[30,60,90,120].map(t=>`<option value="${t}" ${duration===t?'selected':''}>${t} s</option>`).join('')}</select></label>
+ <p id="hint"></p><button class="go" onclick="start(true)">Jouer avec les gestes</button><button class="link" onclick="start(false)">Jouer sans capteurs →</button></main>`
+ $('custom').value=custom;$('custom').oninput=e=>{custom=e.target.value;try{localStorage.basculeWords=custom}catch{}}
+ pick(choice)
+}
+function pick(i){
+ choice=i;document.querySelectorAll('.deck').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ $('custom').hidden=i!==7
+ $('hint').textContent=i===3?'Tes amis miment en silence.':'Tes amis donnent des indices sans dire le mot.'
+}
+async function start(gestures){
+ deck=[...new Set((choice===7?custom:choice?packs[names[choice]]:Object.values(packs).join('|')).split(/[|,\n]/).map(s=>s.trim()).filter(Boolean))]
+ if(!deck.length){$('hint').textContent='Ajoute au moins un mot.';return}
+ for(let i=deck.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+ mode=gestures;rows=[];score=0;latest=0;flip=1
+ if(!mode)return countdown()
+ try{
+ if(!window.DeviceOrientationEvent||DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error()
+ }catch{ $('hint').textContent='Capteurs indisponibles. Autorise les mouvements dans Safari ou joue sans capteurs.';return }
+ phase='test';window.addEventListener('deviceorientation',motion)
+ app.innerHTML=`<main><h2>Essaie les gestes</h2><p>Tiens le téléphone de côté, écran vertical face à tes amis. Incline l’écran vers le sol, puis vers le plafond.</p>
+ <h2 id="reading">En attente…</h2><small id="status">↓ Sol = trouvé · ↑ Plafond = passe</small><br>
+ <button class="link" onclick="flip*=-1">Inverser les gestes</button>
+ <button class="go" onclick="countdown()">Placer sur mon front · 5 s</button>
+ <button class="link" onclick="menu()">Retour</button></main>`
+}
+function motion(e){
+ if(e.beta==null||e.gamma==null)return
+ let now=performance.now(),z=Math.cos(e.beta*Math.PI/180)*Math.cos(e.gamma*Math.PI/180)*flip
+ latest=now
+ let dir=z<-.56?1:z>.56?-1:0
+ if(phase==='test'){$('reading').textContent=dir===1?'✓ Trouvé !':dir===-1?'↷ Passe !':Math.abs(z)<.31?'Prêt !':'Continue…';return}
+ if(phase!=='play'&&phase!=='feedback')return
+ if(Math.abs(z)<.31){neutral??=now;if(now-neutral>130)armed=true}else neutral=null
+ if(phase==='feedback'||!armed||!dir||dir!==sign){sign=dir;held=now;return}
+ if(now-held>=95)answer(dir===1)
+}
+function reset(){armed=false;neutral=null;held=0;sign=0}
+function countdown(){
+ if(phase==='test'&&(!latest||performance.now()-latest>1800)){$('status').textContent='Aucun signal. Bouge le téléphone ou reviens au mode tactile.';return}
+ phase='count';reset()
+ navigator.wakeLock?.request('screen').then(x=>{if(phase==='menu'||phase==='done')x.release();else release=x}).catch(()=>{})
+ app.innerHTML=`<div id="stage"><header><button onclick="finish()" aria-label="Quitter">×</button><span id="clock"></span><b id="points">✓ 0</b></header><progress id="bar" max="${duration}" value="${duration}"></progress><div id="face"><div id="word"></div></div><footer><button onclick="answer(false)">↑ Passe</button><button onclick="answer(true)">↓ Trouvé</button></footer></div>`
+ end=performance.now()+(mode?5000:3000);timer=setInterval(tick,50);tick()
+}
+function fit(){
+ let w=$('word'),f=$('face');if(!w)return
+ let s=Math.min(160,f.clientHeight*.76);w.style.fontSize=s+'px'
+ while(s>12&&(w.scrollWidth>f.clientWidth||w.scrollHeight>f.clientHeight)){s-=2;w.style.fontSize=s+'px'}
+ w.style.overflowWrap='anywhere'
+}
+window.addEventListener('resize',()=>requestAnimationFrame(fit))
+function show(t){if($('word').textContent===t)return;$('word').style.overflowWrap='normal';$('word').textContent=t;fit()}
+let next
+function tick(){
+ let now=performance.now()
+ if(phase==='count'){
+ if(now<end){$('clock').textContent=mode?'Sur ton front !':'Prépare-toi !';show(String(Math.ceil((end-now)/1000)));return}
+ phase='play';end=now+duration*1000
+ }
+ if(phase==='feedback'&&now>=next){
+ if(!deck.length)return finish()
+ phase='play';$('stage').style.background='';$('stage').style.color=''
+ }
+ if(now>=end)return finish()
+ $('bar').value=(end-now)/1000
+ $('clock').textContent=(mode&&now-latest>2500?'Tactile · ':'')+Math.ceil((end-now)/1000)+' s'
+ if(phase==='play')show(deck.at(-1))
+}
+function answer(ok){
+ if(phase!=='play')return
+ if(performance.now()>=end)return finish()
+ phase='feedback';reset();rows.push([deck.pop(),ok]);score+=+ok
+ $('points').textContent='✓ '+score;$('stage').style.background=ok?'#dbff62':'#ff998a';$('stage').style.color='#171431'
+ show(ok?'Trouvé !':'Passe !');next=performance.now()+650
+}
+function finish(){
+ if(phase==='count')return menu()
+ phase='done';stop()
+ app.innerHTML=`<main><h2>${names[choice]}</h2><h1><b>${score}</b> / ${rows.length}</h1><p>${score>1?'mots trouvés':'mot trouvé'} · ${rows.length-score} passé${rows.length-score>1?'s':''}</p>
+ <button class="go" onclick="start(mode)">Rejouer</button><button class="link" onclick="menu()">Changer de catégorie</button><ul id="list"></ul></main>`
+ rows.forEach(([s,ok])=>{let li=document.createElement('li');li.textContent=s;let tag=document.createElement('b');tag.textContent=ok?'✓':'Passé';if(!ok)tag.style.color='#ff998a';li.append(tag);$('list').append(li)})
+}
+menu()
+</script></body></html>
