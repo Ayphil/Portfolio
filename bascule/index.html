@@ -43,7 +43,7 @@ h2{font-size:28px;letter-spacing:-1px;margin:12px 0}
 @media(orientation:portrait){
 #stage.right{transform:translateY(100dvh) rotate(-90deg);padding:14px max(24px,env(safe-area-inset-top)) 14px max(24px,env(safe-area-inset-bottom))}
 }
-@media(orientation:landscape){#stage:not(.normal){transform:rotate(180deg)}}
+@media(orientation:landscape){#rotate{display:none}}
 #rotate{font-size:23px;background:none;padding:6px 14px}
 footer button{font-size:16px;min-width:112px}
 header button{font-size:22px;padding:5px 15px}
@@ -73,7 +73,7 @@ const packs={
 '🛸 Objets':'Parapluie|Grille-pain|Brosse à dents|Télescope|Tire-bouchon|Imprimante 3D|Raquette|Marteau|Piano|Boussole|Lampe de poche|Télécommande|Réveil|Miroir|Sac à dos|Escabeau|Cadenas|Séchoir à cheveux|Moulin à café|Tente|Réfrigérateur|Casque de vélo|Pelle|Dés à jouer|Tapis roulant|Baignoire|Tournevis|Aspirateur|Mitaine|Balançoire',
 '✎ Mes mots':''}
 const $=id=>document.getElementById(id),app=$('app'),names=Object.keys(packs)
-let choice=0,duration=60,custom='',mode='',phase='',timer,deck,rows,score,end,armed,neutral,held,sign,latest=0,flip=-1,release
+let choice=0,duration=60,custom='',mode='',phase='',timer,deck,rows,score,end,armed,neutral,held,sign,latest=0,flip=1,release
 try{custom=localStorage.basculeWords||''}catch{}
 function stop(){
  clearInterval(timer);window.removeEventListener('deviceorientation',motion)
@@ -107,13 +107,13 @@ function menu(){
  $('custom').value=custom;$('custom').oninput=e=>{custom=e.target.value;try{localStorage.basculeWords=custom}catch{}}
  updateDirections();pick(choice)
 }
-try{if(localStorage.basculeDirection==='down')flip=1}catch{}
+try{if(localStorage.basculeDirection5==='up')flip=-1}catch{}
 function updateDirections(){
  $('directions').innerHTML='<span class="good">'+(flip<0?'↑':'↓')+' Trouvé</span> ⇄ <span class="skip">'+(flip<0?'↓':'↑')+' Passe</span>'
 }
 function reverseGestures(){
  flip*=-1;updateDirections()
- try{localStorage.basculeDirection=flip===1?'down':'up'}catch{}
+ try{localStorage.basculeDirection5=flip===1?'down':'up'}catch{}
 }
 function pick(i){
  choice=i;document.querySelectorAll('.deck').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -134,14 +134,14 @@ async function start(gestures){
 }
 let center=null,filtered=null,manual=false
 function rotateBoard(){
- manual=true;$('stage').classList.toggle('normal')
+ manual=true
  $('stage').classList.toggle('right')
 }
 function motion(e){
  if(!Number.isFinite(e.beta)||!Number.isFinite(e.gamma)||!$('stage'))return
  const now=performance.now(),rad=Math.PI/180
  const side=Math.cos(e.beta*rad)*Math.sin(e.gamma*rad)
- if(!manual&&Math.abs(side)>.74)$('stage').classList.toggle('right',side<0)
+ if(!manual&&Math.abs(side)>.74)$('stage').classList.toggle('right',side>0)
  const angle=Math.asin(Math.cos(e.beta*rad)*Math.cos(e.gamma*rad))/rad
  const gap=now-latest
  if(gap>350){reset();filtered=null}
@@ -174,7 +174,7 @@ function reset(){armed=false;neutral=null;held=0;sign=0}
 function countdown(){
  phase='count';reset()
  navigator.wakeLock?.request('screen').then(x=>{if(phase==='menu'||phase==='done')x.release();else release=x}).catch(()=>{})
- app.innerHTML=`<div id="stage"><header><button onclick="finish()" aria-label="Quitter">×</button><span id="clock"></span><b id="points">✓ 0</b></header><progress id="bar" max="${duration}" value="${duration}"></progress><div id="face"><div id="word"></div></div><footer><button onclick="answer(false)" class="skip">${mode?(flip<0?"↓ ":"↑ "):""}Passe</button><button id="rotate" aria-label="Retourner l’écran" onclick="rotateBoard()">⟳</button><button class="good" onclick="answer(true)">${mode?(flip<0?"↑ ":"↓ "):""}Trouvé</button></footer></div>`
+ app.innerHTML=`<div id="stage" class="right"><header><button onclick="finish()" aria-label="Quitter">×</button><span id="clock"></span><b id="points">✓ 0</b></header><progress id="bar" max="${duration}" value="${duration}"></progress><div id="face"><div id="word"></div></div><footer><button onclick="answer(false)" class="skip">${mode?(flip<0?"↓ ":"↑ "):""}Passe</button><button id="rotate" aria-label="Retourner l’écran" onclick="rotateBoard()">⟳</button><button class="good" onclick="answer(true)">${mode?(flip<0?"↑ ":"↓ "):""}Trouvé</button></footer></div>`
  end=performance.now()+(3000);timer=setInterval(tick,50);tick()
 }
 function fit(){
