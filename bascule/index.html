@@ -1,33 +1,47 @@
 <!doctype html>
 <html lang="fr-CA"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171431">
+<meta name="theme-color" content="#fff8ec">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Bascule ! • Jeu de devinettes</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#171431;color:#fff9ec;font:600 17px system-ui,sans-serif;text-align:center;touch-action:manipulation}
-main{margin:auto;max-width:580px;padding: max(18px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom))}
-h1{font:1000 clamp(45px,12vw,72px)/1 system-ui;letter-spacing:-.075em;margin:6px 0 12px;transform:rotate(-4deg);text-shadow:0 5px #7047ea}
-b{color:#dbff62}p{color:#d3cde9;font-size:16px;line-height:1.45}
-button,select,textarea{font:inherit;color:inherit;border:0;border-radius:16px;padding:14px;background:#312b53;cursor:pointer;touch-action:manipulation}
-button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid white}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.deck{display:flex;align-items:center;gap:10px;text-align:left;font-size:16px;padding:14px 10px}
-.deck span{font-size:25px}.deck[aria-pressed=true]{background:#7047ea;outline:2px solid #c5b1ff}
-.go{background:#dbff62;color:#171431;font-weight:900;width:100%;font-size:21px;box-shadow:0 5px #87a236}
-small{font-size:13px;color:#cfc6eb}textarea{width:100%;cursor:text;margin-bottom:10px}
-label{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
-select{padding:11px} .link{background:transparent;color:#d3cde9;font-size:15px}
-#stage{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right),env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));background:#7047ea;overflow:hidden}
-header,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
-header{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
-footer button{flex:1;font-weight:850;background:#171431;color:#ffb6bd}footer button+button{color:#dbff62}
+*{box-sizing:border-box}body{margin:0;background:#fff8ec;color:#422d3a;font:600 16px ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;text-align:center;touch-action:manipulation}
+main{margin:auto;max-width:490px;padding:max(18px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(42px,12vw,62px);letter-spacing:-.065em;line-height:1.1;margin:0;font-weight:1000;transform:rotate(-3deg)}b{color:#b33e62}
+p{line-height:1.4;margin:12px 0 18px;font-size:15px}
+button,textarea{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:20px;padding:13px 10px;background:#ffebdb;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #9856cc}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.deck{display:flex;align-items:center;gap:9px;text-align:left;font-weight:800;font-size:15px;position:relative;background:var(--c);padding:12px 9px;min-height:62px;border:2px solid transparent}
+.deck svg{width:36px;flex-shrink:0}.deck[aria-pressed=true]{border-color:#422d3a;box-shadow:0 3px #422d3a}
+.deck[aria-pressed=true]:after{content:'✓';position:absolute;right:-5px;top:-6px;color:white;background:#422d3a;border-radius:100%;width:21px;height:21px;text-align:center;font-size:14px}
+.go{background:#ff97ac;border:2px solid #422d3a;box-shadow:0 4px #422d3a;width:100%;font-size:21px;font-weight:900}
+.link{background:none;font-size:14px;padding:16px 12px;text-decoration:underline;text-underline-offset:4px}
+textarea{width:100%;cursor:text;background:white;border:2px solid}
+.times{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:20px 0}
+.times button{background:transparent;font-size:14px;padding:9px;flex:1}
+.times [aria-pressed=true]{color:white;background:#422d3a}
+.hero{width:114px;display:block;margin:0 auto -5px}
+#stage{position:fixed;inset:0;width:100vw;height:100dvh;display:flex;flex-direction:column;background:#ffe2e6;overflow:hidden;padding:max(9px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right),env(safe-area-inset-left)) max(12px,env(safe-area-inset-bottom))}
+@media(orientation:portrait){
+#stage{width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);padding:14px max(24px,env(safe-area-inset-bottom)) 14px max(24px,env(safe-area-inset-top))}
+}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-size:20px;font-weight:850;font-variant-numeric:tabular-nums}
+header button,footer button{background:#ffffffa8;border-radius:32px;min-height:44px;padding:9px 20px}
+footer button{font-weight:850;font-size:18px}
+header b{color:inherit;min-width:58px}
 #face{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center}
-#word{width:100%;font-weight:1000;line-height:1.05;letter-spacing:-.045em;overflow-wrap:normal}
-progress{width:100%;accent-color:#dbff62;height:9px;margin-top:8px}
-li{display:flex;justify-content:space-between;text-align:left;border-bottom:1px solid #473f67;padding:10px 0;gap:10px;overflow-wrap:anywhere}ul{padding:0}
-svg{width:110px;height:72px}h2{font-size:32px;letter-spacing:-1px}meter{width:100%}
-@media(max-height:500px) and (orientation:landscape){main{max-width:800px} .grid{grid-template-columns:repeat(4,1fr)}svg{display:none}h1{font-size:36px}}
+#word{width:100%;font-weight:950;line-height:1.05;letter-spacing:-.04em;padding:0}
+progress{appearance:none;border:0;background:#ffffffaa;width:100%;height:7px;border-radius:10px;overflow:hidden;margin-top:7px}
+progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:#d9547b;border-radius:10px}
+li{display:flex;justify-content:space-between;text-align:left;border-bottom:1px solid #e9d6cc;padding:12px 0;gap:10px;overflow-wrap:anywhere}ul{padding:0}
+h2{font-size:28px;letter-spacing:-1px;margin:12px 0}
+#reading{padding:16px;background:#d3eed8;border-radius:24px}
+#hint:empty{display:none}
+@media(max-width:370px){.deck{font-size:13px;gap:5px}.deck svg{width:28px}main{padding-inline:13px}}
+@media(max-height:740px){.hero{width:80px}.deck{min-height:48px;padding-block:6px}.times{margin:13px 0}}
+@media(orientation:landscape) and (max-height:550px){main{max-width:790px;padding:10px 20px}.grid{grid-template-columns:repeat(4,1fr);margin:10px 0}.hero{display:none}h1{font-size:34px}.times{max-width:360px;margin:8px auto}.go{max-width:360px;padding:8px}.link{padding:12px}p{margin:6px}h2{margin:6px}}
 </style>
 <body><div id="app"></div>
 <script>
@@ -47,21 +61,38 @@ function stop(){
  clearInterval(timer);window.removeEventListener('deviceorientation',motion)
  release?.release();release=null
 }
+const hero=`<svg class="hero" viewBox="0 0 128 88" aria-hidden="true" stroke="#422d3a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+<g transform="rotate(6 64 52)"><path fill="white" d="M33 48C10 3 42 -11 53 36L70 35C81 -14 111 4 91 45Q111 56 101 81H27Q18 60 33 48Z"/>
+<path stroke="#ffacb7" stroke-width="7" d="M37 18l6 17M88 17l-6 17"/>
+<path fill="#ffabbe" d="M30 39Q62 26 96 39L93 52Q60 41 32 52Z"/>
+<path d="M50 58v4m28-4v4m-19 2q5 7 10 0"/><path stroke="#ffacb7" stroke-width="6" d="M37 65h5m44 0h5"/>
+<ellipse fill="white" cx="36" cy="78" rx="11" ry="7"/><ellipse fill="white" cx="90" cy="78" rx="11" ry="7"/></g>
+<path fill="#ffda72" stroke-width="2" d="M12 29l3 8 6 3-6 3-3 8-3-8-6-3 6-3Z M115 12l2 6 6 2-6 3-2 6-2-6-6-3 6-2Z"/></svg>`
+const drawings=[
+['#ffdf84','#fff','M20 3L25 13 37 15 29 24 31 36 20 31 9 36 11 24 3 15 15 13Z'],
+['#ffd9c1','#ff9867','M4 6L14 12Q20 10 26 12L36 6 35 26Q20 45 5 26Z'],
+['#d6eafa','#ff8989','M20 2L25 11 30 8 29 16 37 14 34 22 37 24 24 30 24 36H16V30L3 24 6 22 3 14 11 16 10 8 15 11Z'],
+['#e6dcfc','#fff','M4 10Q20 16 36 10L34 26Q20 45 6 26Z'],
+['#d5efda','#baa2fa','M11 10H29Q35 10 38 30Q38 39 27 29H13Q2 39 2 30Q5 10 11 10Z'],
+['#ffdce4','#ff8496','M20 10Q44 7 31 28Q20 45 9 28Q-4 7 20 10Z M20 10L13 4 20 6 27 4Z'],
+['#ffedb8','#ffa75d','M5 14H35V34H5Z M4 10H36V16H4Z M20 10C0 10 13 -4 20 10C27 -4 40 10 20 10Z'],
+['#eee5dc','#fff','M7 5H27L34 12V36H7Z M26 5V13H34']]
+function icon(i){let [,fill,d]=drawings[i];return `<svg aria-hidden="true" viewBox="0 0 40 40" stroke="#422d3a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path fill="${fill}" d="${d}"/><path fill="none" d="${i===4?'M9 19h6m-3-3v6m14-2h1m3-3h1':'M15 20v2m10-2v2'} M18 24q2 3 4 0"/></svg>`}
+function label(i){return names[i].split(' ').slice(1).join(' ')}
 function menu(){
  stop();phase='menu'
- app.innerHTML=`<main><svg viewBox="0 0 120 80" aria-hidden="true"><g stroke="#171431" stroke-width="4"><rect x="18" y="12" width="82" height="56" rx="13" fill="#ff907b" transform="rotate(-14 60 40)"/><rect x="23" y="10" width="82" height="56" rx="13" fill="#dbff62" transform="rotate(9 60 40)"/><path d="M49 23v12m29-8v12M51 44q9 16 21 3" fill="none" stroke-linecap="round"/></g></svg>
- <h1>BASCULE<b>!</b></h1><p>Ton front, leurs indices. Devine le mot !</p>
- <div class="grid">${names.map((n,i)=>`<button class="deck" onclick="pick(${i})"><span>${n.split(' ')[0]}</span>${n.slice(n.indexOf(' ')+1)}</button>`).join('')}</div>
- <textarea id="custom" rows="4" placeholder="Un mot par ligne ou séparé par des virgules" aria-label="Mes mots"></textarea>
- <label>Durée de la manche<select onchange="duration=+this.value">${[30,60,90,120].map(t=>`<option value="${t}" ${duration===t?'selected':''}>${t} s</option>`).join('')}</select></label>
- <p id="hint"></p><button class="go" onclick="start(true)">Jouer avec les gestes</button><button class="link" onclick="start(false)">Jouer sans capteurs →</button></main>`
+ app.innerHTML=`<main>${hero}<h1>Bascule !</h1><p>Tes amis donnent les indices. Tu devines !</p>
+ <div class="grid">${names.map((n,i)=>`<button class="deck" style="--c:${drawings[i][0]}" onclick="pick(${i})">${icon(i)}${label(i)}</button>`).join('')}</div>
+ <textarea id="custom" rows="3" placeholder="Un mot par ligne ou séparé par des virgules" aria-label="Mes mots"></textarea>
+ <div class="times"><span>Durée</span>${[30,60,90,120].map(t=>`<button aria-pressed="${t===duration}" onclick="duration=${t};document.querySelectorAll('.times button').forEach(b=>b.setAttribute('aria-pressed',b===this))">${t} s</button>`).join('')}</div>
+ <p id="hint"></p><button class="go" onclick="start(true)">Jouer →</button><button class="link" onclick="start(false)">Mode tactile</button></main>`
  $('custom').value=custom;$('custom').oninput=e=>{custom=e.target.value;try{localStorage.basculeWords=custom}catch{}}
  pick(choice)
 }
 function pick(i){
  choice=i;document.querySelectorAll('.deck').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  $('custom').hidden=i!==7
- $('hint').textContent=i===3?'Tes amis miment en silence.':'Tes amis donnent des indices sans dire le mot.'
+ $('hint').textContent=i===3?'Tes amis miment en silence.':''
 }
 async function start(gestures){
  deck=[...new Set((choice===7?custom:choice?packs[names[choice]]:Object.values(packs).join('|')).split(/[|,\n]/).map(s=>s.trim()).filter(Boolean))]
@@ -73,10 +104,10 @@ async function start(gestures){
  if(!window.DeviceOrientationEvent||DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw Error()
  }catch{ $('hint').textContent='Capteurs indisponibles. Autorise les mouvements dans Safari ou joue sans capteurs.';return }
  phase='test';window.addEventListener('deviceorientation',motion)
- app.innerHTML=`<main><h2>Essaie les gestes</h2><p>Tiens le téléphone de côté, écran vertical face à tes amis. Incline l’écran vers le sol, puis vers le plafond.</p>
- <h2 id="reading">En attente…</h2><small id="status">↓ Sol = trouvé · ↑ Plafond = passe</small><br>
+ app.innerHTML=`<main>${hero}<h2>À toi de jouer !</h2><p>Tourne ton téléphone à l’horizontale, haut du téléphone à gauche. Pose-le contre ton front, écran vers tes amis.</p>
+ <h2 id="reading">En attente…</h2><small id="status">↓ Vers le sol pour valider<br>↑ Vers le plafond pour passer</small><br>
  <button class="link" onclick="flip*=-1">Inverser les gestes</button>
- <button class="go" onclick="countdown()">Placer sur mon front · 5 s</button>
+ <button class="go" onclick="countdown()">Commencer dans 5 s</button>
  <button class="link" onclick="menu()">Retour</button></main>`
 }
 function motion(e){
@@ -100,9 +131,9 @@ function countdown(){
 }
 function fit(){
  let w=$('word'),f=$('face');if(!w)return
- let s=Math.min(160,f.clientHeight*.76);w.style.fontSize=s+'px'
+ w.style.overflowWrap='normal';let s=Math.min(160,f.clientHeight*.76);w.style.fontSize=s+'px'
  while(s>12&&(w.scrollWidth>f.clientWidth||w.scrollHeight>f.clientHeight)){s-=2;w.style.fontSize=s+'px'}
- w.style.overflowWrap='anywhere'
+ if(s<=12)w.style.overflowWrap='anywhere'
 }
 window.addEventListener('resize',()=>requestAnimationFrame(fit))
 function show(t){if($('word').textContent===t)return;$('word').style.overflowWrap='normal';$('word').textContent=t;fit()}
@@ -110,7 +141,7 @@ let next
 function tick(){
  let now=performance.now()
  if(phase==='count'){
- if(now<end){$('clock').textContent=mode?'Sur ton front !':'Prépare-toi !';show(String(Math.ceil((end-now)/1000)));return}
+ if(now<end){$('clock').textContent=mode?'Sur ton front !':'À l’horizontale !';show(String(Math.ceil((end-now)/1000)));return}
  phase='play';end=now+duration*1000
  }
  if(phase==='feedback'&&now>=next){
@@ -126,15 +157,15 @@ function answer(ok){
  if(phase!=='play')return
  if(performance.now()>=end)return finish()
  phase='feedback';reset();rows.push([deck.pop(),ok]);score+=+ok
- $('points').textContent='✓ '+score;$('stage').style.background=ok?'#dbff62':'#ff998a';$('stage').style.color='#171431'
+ $('points').textContent='✓ '+score;$('stage').style.background=ok?'#bcebd1':'#ffcb95';$('stage').style.color='#422d3a'
  show(ok?'Trouvé !':'Passe !');next=performance.now()+650
 }
 function finish(){
  if(phase==='count')return menu()
  phase='done';stop()
- app.innerHTML=`<main><h2>${names[choice]}</h2><h1><b>${score}</b> / ${rows.length}</h1><p>${score>1?'mots trouvés':'mot trouvé'} · ${rows.length-score} passé${rows.length-score>1?'s':''}</p>
+ app.innerHTML=`<main>${hero}<h2>${label(choice)}</h2><h1><b>${score}</b> / ${rows.length}</h1><p>${score>1?'mots trouvés':'mot trouvé'} · ${rows.length-score} passé${rows.length-score>1?'s':''}</p>
  <button class="go" onclick="start(mode)">Rejouer</button><button class="link" onclick="menu()">Changer de catégorie</button><ul id="list"></ul></main>`
- rows.forEach(([s,ok])=>{let li=document.createElement('li');li.textContent=s;let tag=document.createElement('b');tag.textContent=ok?'✓':'Passé';if(!ok)tag.style.color='#ff998a';li.append(tag);$('list').append(li)})
+ rows.forEach(([s,ok])=>{let li=document.createElement('li');li.textContent=s;let tag=document.createElement('b');tag.textContent=ok?'✓':'Passé';if(!ok)tag.style.color='#ad4359';li.append(tag);$('list').append(li)})
 }
 menu()
 </script></body></html>
