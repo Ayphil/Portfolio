@@ -240,6 +240,10 @@ button:active{transform:scale(.98)}
 .lookup{color:#235c4a}.shareInfo{font-size:13px;color:#28604f}
 @media(max-height:740px) and (orientation:portrait){.ladder{max-height:calc(100dvh - 370px);--size:min(12vw,6.5dvh)}.moves{margin-bottom:8px}}
 @media(orientation:landscape) and (max-height:550px){.ladder{max-height:calc(100dvh - 100px);--size:min(11dvh,48px)}.summary .hero{display:none}}
+.tapWrap{display:inline-grid;position:relative;overflow:hidden;border-radius:32px}
+.tapWrap input{position:absolute;inset:0;margin:auto;opacity:.001;transform:scale(5);cursor:pointer}
+#clock.urgent{color:#9b331c;font-weight:800}
+#soundToggle{font-size:14px;padding:8px 10px}
 </style>
 <body><div id="app"></div>
 <script>
@@ -252,7 +256,7 @@ const packs={
   "Pont Jacques-Cartier",
   "Fleuve Saint-Laurent",
   "Lac Saint-Jean",
-  "Chutes Montmorency",
+  "Chute Montmorency",
   "Île d’Orléans",
   "Vieux-Port de Montréal",
   "Biodôme",
@@ -283,7 +287,7 @@ const packs={
   "Bonhomme Carnaval",
   "Festival d’été de Québec",
   "Osheaga",
-  "Les Francos",
+  "Francos de Montréal",
   "Igloofest",
   "Fête nationale",
   "Festival de jazz de Montréal",
@@ -319,7 +323,32 @@ const packs={
   "Les Boys",
   "La Petite Vie",
   "Passe-Partout",
-  "Les Cowboys Fringants"
+  "Les Cowboys Fringants",
+  "Parc national de la Mauricie",
+  "Aquarium du Québec",
+  "Marché Jean-Talon",
+  "Hôtel de glace",
+  "Village Vacances Valcartier",
+  "Mont Sainte-Anne",
+  "Canal de Lachine",
+  "Escaliers en colimaçon de Montréal",
+  "Traversier Québec–Lévis",
+  "Les Laurentides",
+  "Boulevard Saint-Laurent",
+  "Festival de montgolfières de Saint-Jean-sur-Richelieu",
+  "Juste pour rire",
+  "Les Colocs",
+  "Les Trois Accords",
+  "Radio-Canada",
+  "Tout le monde en parle",
+  "Infoman",
+  "Un gars, une fille",
+  "Les Bougon",
+  "Les Parent",
+  "Dans une galaxie près de chez vous",
+  "Le cœur a ses raisons",
+  "Le Carnaval de Québec",
+  "La guignolée"
  ],
  "Monde naturel": [
   "Orignal",
@@ -396,7 +425,32 @@ const packs={
   "Récif de corail",
   "Cascade",
   "Désert",
-  "Sables mouvants"
+  "Sables mouvants",
+  "Diable de Tasmanie",
+  "Dragon de Komodo",
+  "Grenouille",
+  "Crocodile",
+  "Grand héron",
+  "Pélican",
+  "Pic-bois",
+  "Dindon sauvage",
+  "Bison",
+  "Lama",
+  "Tamanoir",
+  "Panda géant",
+  "Étoile de mer",
+  "Homard",
+  "Poisson-clown",
+  "Anguille électrique",
+  "Escargot",
+  "Ver de terre",
+  "Coccinelle",
+  "Toile d’araignée",
+  "Pissenlit",
+  "Champignon",
+  "Forêt tropicale",
+  "Tempête de sable",
+  "Tsunami"
  ],
  "Célébrités québécoises": [
   "Charlotte Cardin",
@@ -473,14 +527,39 @@ const packs={
   "Patrick Roy",
   "Guy Lafleur",
   "Maurice Richard",
-  "Karl Tremblay"
+  "Karl Tremblay",
+  "Annie Villeneuve",
+  "Antoine Bertrand",
+  "Magalie Lépine-Blondeau",
+  "François Bellefeuille",
+  "Koriass",
+  "Aliocha Schneider",
+  "Claude Bégin",
+  "Marie-Philip Poulin",
+  "Kim Clavel",
+  "Sophie Nélisse",
+  "Lou-Pascal Tremblay",
+  "Jean-Philippe Wauthier",
+  "Ricardo Larrivée",
+  "Guylaine Tremblay",
+  "Claude Legault",
+  "Maxime Gervais",
+  "Mona de Grenoble",
+  "Christine Morency",
+  "Guillaume Pineault",
+  "David Goudreault",
+  "Jean-René Dufort",
+  "Marc Labrèche",
+  "Julie Snyder",
+  "Daniel Bélanger",
+  "Paul Piché"
  ],
  "Mélanges": [
   "Karaoké",
   "Yoga",
   "Improvisation",
   "Ballet",
-  "Magie",
+  "Tour de magie",
   "Plongée sous-marine",
   "Saut en parachute",
   "Camping sauvage",
@@ -499,7 +578,7 @@ const packs={
   "Chef d’orchestre",
   "Pilote de ligne",
   "Détective privé",
-  "Maître-nageur",
+  "Sauveteur à la piscine",
   "Coiffeur",
   "Tatoueur",
   "Cascadeur",
@@ -526,10 +605,10 @@ const packs={
   "Party surprise",
   "Bal des finissants",
   "Mariage",
-  "Réveil en retard",
+  "Passer tout droit le matin",
   "Examen de conduite",
   "Entrevue d’embauche",
-  "Rêve lucide",
+  "Faire un cauchemar",
   "Déjà-vu",
   "Mal de mer",
   "Hoquet",
@@ -550,7 +629,32 @@ const packs={
   "Château de sable",
   "Labyrinthe",
   "Bain de minuit",
-  "Déguisement"
+  "Déguisement",
+  "Faire du patin à glace",
+  "Rater son avion",
+  "Marcher sur un bloc LEGO",
+  "Se cogner le petit orteil",
+  "Chanter sous la douche",
+  "Courir après l’autobus",
+  "Ronfler",
+  "Se perdre en forêt",
+  "Se brûler la langue",
+  "Tricher à un examen",
+  "Faire un ange dans la neige",
+  "Monter une tente",
+  "Faire du vélo sans les mains",
+  "Ouvrir un pot trop serré",
+  "Entraîneur de hockey",
+  "Agent secret",
+  "Cracheur de feu",
+  "Gardien de prison",
+  "Sirène",
+  "Loup-garou",
+  "Pirate",
+  "Vampire",
+  "Triangle des Bermudes",
+  "Tournoi de bras de fer",
+  "Concours de limbo"
  ],
  "Jeu vidéo": [
   "Minecraft",
@@ -573,7 +677,7 @@ const packs={
   "Mario Party",
   "Super Smash Bros.",
   "The Legend of Zelda",
-  "Breath of the Wild",
+  "Pikmin",
   "Pokémon GO",
   "Donkey Kong Country",
   "Kirby",
@@ -625,9 +729,34 @@ const packs={
   "Lara Croft",
   "Kratos",
   "Master Chief",
-  "Le gâteau est un mensonge",
+  "Bowser",
   "Finish Him!",
-  "Victoire royale"
+  "Victoire royale",
+  "Wii Fit",
+  "Nintendogs",
+  "Luigi’s Mansion",
+  "Splatoon",
+  "Metroid Prime",
+  "The Forest",
+  "Super Mario Galaxy",
+  "Pokémon Rouge",
+  "The Witcher 3",
+  "Cyberpunk 2077",
+  "Genshin Impact",
+  "It Takes Two",
+  "Overcooked!",
+  "The Stanley Parable",
+  "Subnautica",
+  "Balatro",
+  "Geometry Dash",
+  "Candy Crush Saga",
+  "Clash Royale",
+  "The Binding of Isaac",
+  "Dead by Daylight",
+  "Left 4 Dead 2",
+  "Uncharted",
+  "Detroit: Become Human",
+  "Wii Sports Resort"
  ],
  "Objets": [
   "Parapluie",
@@ -674,7 +803,7 @@ const packs={
   "Cadenas",
   "Lampe de poche",
   "Extincteur",
-  "Ventouse",
+  "Débouchoir à ventouse",
   "Appareil photo",
   "Clavier",
   "Souris sans fil",
@@ -704,7 +833,32 @@ const packs={
   "Cerf-volant",
   "Trottinette",
   "Dé à jouer",
-  "Harmonica"
+  "Harmonica",
+  "Pompe à vélo",
+  "Trombone à papier",
+  "Sifflet",
+  "Talkie-walkie",
+  "Pistolet à eau",
+  "Gant de baseball",
+  "Bâton de hockey",
+  "Lunettes de ski",
+  "Patin à glace",
+  "Brassards de natation",
+  "Masque de plongée",
+  "Tuba",
+  "Bouillotte",
+  "Chasse-mouches",
+  "Moustiquaire",
+  "Détecteur de fumée",
+  "Ouvre-bouteille",
+  "Casse-noisette",
+  "Essoreuse à salade",
+  "Presse-agrumes",
+  "Boule à neige",
+  "Disque vinyle",
+  "Sabre laser",
+  "Boule disco",
+  "Boule de quilles"
  ],
  "Bouffe": [
   "Poutine",
@@ -781,7 +935,32 @@ const packs={
   "Bûche de Noël",
   "Fondue au chocolat",
   "Queue de castor",
-  "Lait frappé"
+  "Lait frappé",
+  "Croquettes de poulet",
+  "Ailes de poulet",
+  "Côtes levées",
+  "Pâté au poulet",
+  "Pain de viande",
+  "Soupe à l’oignon",
+  "Pogo",
+  "Petits pains fourrés",
+  "Frites de patate douce",
+  "Bâtonnets de mozzarella",
+  "Salade de chou",
+  "Pizza toute garnie",
+  "Poké bol",
+  "Dumplings",
+  "Beurre à l’ail",
+  "Pain aux bananes",
+  "Brioche à la cannelle",
+  "Galette à la mélasse",
+  "Carré aux dattes",
+  "Gâteau aux carottes",
+  "Pet de sœur",
+  "Tarte au citron",
+  "Sloche",
+  "Chocolat chaud",
+  "Thé aux perles"
  ],
  "Expressions": [
   "Avoir de la broue dans le toupet",
@@ -807,7 +986,7 @@ const packs={
   "Être habillé comme la chienne à Jacques",
   "Il pleut à boire debout",
   "Avoir les mains pleines de pouces",
-  "C’est le fun en maudit",
+  "Avoir du fun noir",
   "Chauffer le banc",
   "Parler à travers son chapeau",
   "Être aux petits oiseaux",
@@ -842,8 +1021,8 @@ const packs={
   "Tourner autour du pot",
   "Prendre le taureau par les cornes",
   "Avoir du pain sur la planche",
-  "Être sur son trente-six",
-  "Avoir la puce à l’oreille",
+  "Se mettre sur son trente-six",
+  "Mettre la puce à l’oreille",
   "Il ne faut pas vendre la peau de l’ours avant de l’avoir tué",
   "Quand les poules auront des dents",
   "Petit train va loin",
@@ -853,12 +1032,37 @@ const packs={
   "Les murs ont des oreilles",
   "L’habit ne fait pas le moine",
   "La nuit porte conseil",
-  "Rien ne sert de courir",
+  "Rien ne sert de courir, il faut partir à point",
   "Tel père, tel fils",
   "Jamais deux sans trois",
   "Tout vient à point à qui sait attendre",
   "On ne fait pas d’omelette sans casser des œufs",
-  "Quand le chat n’est pas là, les souris dansent"
+  "Quand le chat n’est pas là, les souris dansent",
+  "Se tirer une bûche",
+  "Ne pas avoir les yeux en face des trous",
+  "Être dans le champ",
+  "Se fendre en quatre",
+  "Pogner un deux minutes",
+  "Avoir la tête enflée",
+  "Se faire du sang de cochon",
+  "Avoir de l’eau dans la cave",
+  "Avoir la guédille au nez",
+  "Avoir le feu au derrière",
+  "Avoir un kick sur quelqu’un",
+  "Prendre le champ",
+  "S’enfarger dans les fleurs du tapis",
+  "Jouer à l’autruche",
+  "Avoir un poil dans la main",
+  "Mettre la charrue avant les bœufs",
+  "Faire la grasse matinée",
+  "Rire jaune",
+  "Prendre la poudre d’escampette",
+  "Mettre de l’huile sur le feu",
+  "Tomber dans le panneau",
+  "Se creuser les méninges",
+  "Passer du coq à l’âne",
+  "Avoir le cœur gros",
+  "Être comme un poisson dans l’eau"
  ]
 }
 const $=id=>document.getElementById(id),app=$('app'),names=Object.keys(packs)
@@ -911,7 +1115,7 @@ function menu(){
  app.innerHTML=`<main><div class="nav"><button onclick="shelf()">← Jeux</button><strong>Bascule !</strong></div>
  <div class="grid">${names.map((n,i)=>`<button class="deck" onclick="pick(${i})">${icon(i)}<span>${label(i)}</span></button>`).join('')}</div>
  <div class="times">${[30,60,90,120].map(t=>`<button aria-pressed="${t===duration}" onclick="duration=${t};document.querySelectorAll('.times button').forEach(b=>b.setAttribute('aria-pressed',b===this))">${t} s</button>`).join('')}</div>
- <p id="hint"></p><button class="go" onclick="start(true)">Jouer</button><button id="directions" aria-label="Inverser les gestes" onclick="reverseGestures()"></button><button class="link" onclick="start(false)">Mode tactile</button></main>`
+ <p id="hint"></p><button class="go" onclick="start(true)">Jouer</button><button id="directions" aria-label="Inverser les gestes" onclick="reverseGestures()"></button><button class="link" onclick="start(false)">Mode tactile</button>${canBuzz?'':'<button class="link" id="soundToggle" aria-pressed="'+cuesOn+'" onclick="toggleSounds(this)">'+(cuesOn?'Sons activés':'Sons désactivés')+'</button>'}</main>`
  updateDirections();pick(choice)
 }
 try{if(localStorage.basculeDirection5==='up')flip=-1}catch{}
@@ -926,7 +1130,71 @@ function pick(i){
  choice=i;document.querySelectorAll('.deck').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  $('hint').textContent=''
 }
+
+let lastSecond, audioCtx, cuesOn=true, buzzUntil=0
+const canBuzz=typeof navigator.vibrate==='function'
+try{cuesOn=localStorage.basculeSounds!=='off'}catch{}
+function toggleSounds(btn){
+ cuesOn=!cuesOn
+ btn.setAttribute('aria-pressed',String(cuesOn))
+ btn.textContent=cuesOn?'Sons activés':'Sons désactivés'
+ try{localStorage.basculeSounds=cuesOn?'on':'off'}catch{}
+}
+function readyAudio(){
+ if(!cuesOn)return
+ try{
+ const Audio=window.AudioContext||window.webkitAudioContext
+ if(!Audio)return
+ audioCtx??=new Audio()
+ if(audioCtx.state==='suspended'||audioCtx.state==='interrupted')audioCtx.resume().catch(()=>{})
+ }catch{}
+}
+const patterns={good:[32],skip:[55,55,55],tick:[16],end:[190,75,330]}
+const tones={good:[[820,.09,0]],skip:[[215,.07,0],[165,.09,.105]],tick:[[600,.035,0]],end:[[390,.17,0],[265,.36,.23]]}
+function signal(kind){
+ const now=performance.now()
+ if(canBuzz){
+ try{
+ // A timer tick must not cut an answer pattern short.
+ if(kind==='tick'&&now<buzzUntil){
+   const delay=Math.ceil(buzzUntil-now)+25
+   const round=end
+   setTimeout(()=>{if(end===round&&performance.now()<end&&performance.now()>=buzzUntil&&['play','feedback'].includes(phase))signal('tick')},delay)
+   return
+ }
+ if(navigator.vibrate(patterns[kind])){
+ buzzUntil=now+patterns[kind].reduce((a,b)=>a+b,0)
+ return
+ }
+ }catch{}
+ }
+ if(!cuesOn||!audioCtx)return
+ try{
+ for(const [frequency,length,offset] of tones[kind]){
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime+offset
+ osc.frequency.value=frequency
+ gain.gain.setValueAtTime(0,t)
+ gain.gain.linearRampToValueAtTime(kind==='tick'?.055:.12,t+.005)
+ gain.gain.exponentialRampToValueAtTime(.0001,t+length)
+ osc.connect(gain);gain.connect(audioCtx.destination)
+ osc.start(t);osc.stop(t+length+.01)
+ }
+ }catch{}
+}
+function nativeTapFeedback(){
+ if(canBuzz||!('switch' in document.createElement('input')))return
+ // WebKit can give a native tactile click on a direct tap of a switch.
+ for(const btn of document.querySelectorAll('footer .good,footer .skip')){
+ const wrap=document.createElement('span'),control=document.createElement('input')
+ wrap.className='tapWrap'
+ btn.replaceWith(wrap);wrap.append(btn,control)
+ control.type='checkbox';control.setAttribute('switch','')
+ control.tabIndex=-1;control.setAttribute('aria-hidden','true')
+ control.onchange=()=>answer(btn.classList.contains('good'))
+ }
+}
 async function start(gestures){
+ readyAudio();lastSecond=Infinity
  deck=packs[names[choice]].slice()
 
  for(let i=deck.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
@@ -987,6 +1255,7 @@ function countdown(){
  phase='count';reset()
  navigator.wakeLock?.request('screen').then(x=>{if(phase==='menu'||phase==='done')x.release();else release=x}).catch(()=>{})
  app.innerHTML=`<div id="stage" class="right"><header><button onclick="finish()" aria-label="Quitter">×</button><span id="clock"></span><b id="points">✓ 0</b></header><progress id="bar" max="${duration}" value="${duration}"></progress><div id="face"><div id="word"></div></div><footer><button onclick="answer(false)" class="skip">${mode?(flip<0?"↓ ":"↑ "):""}Passe</button><button id="rotate" aria-label="Retourner l’écran" onclick="rotateBoard()">⟳</button><button class="good" onclick="answer(true)">${mode?(flip<0?"↑ ":"↓ "):""}Trouvé</button></footer></div>`
+ nativeTapFeedback()
  end=performance.now()+(3000);timer=setInterval(tick,50);tick()
 }
 function fit(){
@@ -1005,22 +1274,34 @@ function tick(){
  phase='play';end=now+duration*1000;sign=0
  }
  if(phase==='feedback'&&now>=next){
- if(!deck.length)return finish()
+ if(!deck.length)return finish(true)
  phase='play';$('stage').style.background='';$('stage').style.color=''
  }
- if(now>=end)return finish()
+ if(now>=end)return finish(true)
+ const seconds=Math.ceil((end-now)/1000)
+ if(seconds<lastSecond){
+ lastSecond=seconds
+ if(seconds<=10){
+ signal('tick')
+ $('clock').classList.add('urgent')
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('clock').animate?.([{transform:'scale(1.18)'},{transform:'scale(1)'}],220)
+ }
+ }
  $('bar').value=(end-now)/1000
  $('clock').textContent=(mode&&!latest?'Tactile · ':'')+Math.ceil((end-now)/1000)+' s'
  if(phase==='play')show(deck.at(-1))
 }
 function answer(ok){
  if(phase!=='play')return
- if(performance.now()>=end)return finish()
+ if(performance.now()>=end)return finish(true)
+ signal(ok?'good':'skip')
  phase='feedback';reset();rows.push([deck.pop(),ok]);score+=+ok
  $('points').textContent='✓ '+score;$('stage').style.background=ok?'#bcebd1':'#ffcb95';$('stage').style.color='#292d29'
  show(ok?'✓ Trouvé':'Passé');next=performance.now()+350
 }
-function finish(){
+function finish(natural=false){
+ if(phase==='done'||phase==='menu')return
+ if(natural)signal('end')
  if(phase==='count'||!rows.length)return menu()
  phase='done';stop()
  app.innerHTML=`<main>${hero}<h2>${label(choice)}</h2><h1><b>${score}</b> / ${rows.length}</h1><br>
