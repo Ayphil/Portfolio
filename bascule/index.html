@@ -1637,10 +1637,22 @@ function match(input,target,artist=false){
  })
 }
 const art='<svg class="cover" viewBox="0 0 120 120" aria-hidden="true"><g stroke="#292d29" stroke-width="3" stroke-linejoin="round"><circle cx="58" cy="62" r="45" fill="#37363a"/><circle cx="58" cy="62" r="34" fill="none" stroke="#68636b"/><circle cx="58" cy="62" r="21" fill="#ffd46b"/><circle cx="58" cy="62" r="5" fill="#fff"/><path fill="#fffdf6" d="M76 21L109 11V58a12 9 0 1 1-7-8V29L83 35V68a12 9 0 1 1-7-8Z"/></g></svg>'
-let custom={},mode,round,index,points,misses,only=false
+let custom={},mode,round,index,points,misses,only=true
 try{custom=JSON.parse(localStorage.refrain1||'{}')}catch{}
 const id=x=>x[2]+' — '+x[1]
-const available=(x,i)=>custom[id(x)]?.[i===5?1:0]
+const builtIn={"Patrick Watson — Je te laisserai des mots":["En dessous de ta porte\nEn dessous des murs qui chantent\nTout près de la place où tes pieds passent","Underneath your door\nUnderneath the walls that sing\nVery close to where your feet pass"]}
+function available(x,i){
+ if(!only)return ''
+ const key=id(x),j=i===5?1:0
+ const lines=(custom[key]?.[j]||builtIn[key]?.[j]||'').split(/\r?\n/).filter(l=>l.trim())
+ if(lines.length<2)return ''
+ const name=norm(x[1].split(' (')[0])
+ for(const size of [3,2])for(let a=0;a<=lines.length-size;a++){
+ const piece=lines.slice(a,a+size).join('\n')
+ if(!(' '+norm(piece)+' ').includes(' '+name+' '))return piece
+ }
+ return lines.slice(0,3).join('\n')
+}
 const count=i=>db.filter(x=>(i>=4||x[0]===i)&&(!only||available(x,i))).length
 function frame(title,body,back){
  window.scrollTo(0,0)
@@ -1650,18 +1662,21 @@ function frame(title,body,back){
 function menu(){
  phase='refrain'
  const total=Object.keys(custom).length
- frame('Refrain',art+'<p>1 pt · titre &nbsp; + &nbsp; ½ pt · interprète</p>'+labels.map((l,i)=>'<button class="rmode" '+(count(i)?'':'disabled')+'>'+l+'<small>'+count(i)+' →</small></button>').join('')+'<p>Français ↔ anglais dans Devine the Song</p><details><summary>Mes paroles ('+total+')</summary><p>Sans extrait importé, les indices sont des reformulations. Choisis une chanson et colle tes extraits. Ils restent sur cet appareil.</p><select id="songPick" style="max-width:100%"></select><textarea rows="3" style="width:100%;font-size:16px" id="original" placeholder="Extrait original"></textarea><textarea rows="3" style="width:100%;font-size:16px" id="translated" placeholder="Traduction pour Devine the Song"></textarea><button id="saveClip">Enregistrer</button><p>Ou importer plusieurs chansons</p><input type="file" id="lyrics" accept=".json,application/json"><p id="state"></p>'+(total?'<button id="only">'+(only?'Revenir à tous les indices':'Jouer seulement avec mes paroles')+'</button>':'')+'</details>')
+ frame('Refrain',art+'<div class="times"><button id="exactMode" aria-pressed="'+only+'">Paroles exactes</button><button id="hintMode" aria-pressed="'+(!only)+'">Indices</button></div><p>1 pt · titre &nbsp; + &nbsp; ½ pt · interprète</p>'+labels.map((l,i)=>'<button class="rmode" '+(count(i)?'':'disabled')+'>'+l+'<small>'+count(i)+' →</small></button>').join('')+'<p>Français ↔ anglais dans Devine the Song</p><details><summary>Mes paroles ('+total+')</summary><p>Colle au moins deux lignes par extrait. Les ajouts restent sur cet appareil. Le mode Indices utilise des devinettes inventées.</p><select id="songPick" style="max-width:100%"></select><textarea rows="3" style="width:100%;font-size:16px" id="original" placeholder="Extrait original"></textarea><textarea rows="3" style="width:100%;font-size:16px" id="translated" placeholder="Traduction pour Devine the Song"></textarea><button id="saveClip">Enregistrer</button><p>Ou importer plusieurs chansons</p><input type="file" id="lyrics" accept=".json,application/json"><p id="state"></p>'+'</details>')
  document.querySelectorAll('.rmode').forEach((b,i)=>b.onclick=()=>start(i))
  if($('only'))$('only').onclick=()=>{only=!only;menu()}
+ $('exactMode').onclick=()=>{only=true;menu()}
+ $('hintMode').onclick=()=>{only=false;menu()}
  const pick=$('songPick')
  for(const x of [...db].sort((a,b)=>id(a).localeCompare(id(b),'fr')))pick.add(new Option(id(x),id(x)))
  pick.onchange=()=>{const v=custom[pick.value]||['',''];$('original').value=v[0];$('translated').value=v[1]}
  pick.onchange()
  $('saveClip').onclick=()=>{
  const next={...custom},v=[$('original').value.trim(),$('translated').value.trim()]
+ if(v.some(t=>t&&t.split(/\r?\n/).filter(l=>l.trim()).length<2)){$('state').textContent='Il faut au moins deux lignes par extrait.';return}
  if(v.some(Boolean))next[pick.value]=v
  else delete next[pick.value]
- try{localStorage.refrain1=JSON.stringify(next);custom=next;only=Object.keys(next).length>0;menu()}catch{$('state').textContent='Espace de stockage insuffisant.'}
+ try{localStorage.refrain1=JSON.stringify(next);custom=next;only=true;menu()}catch{$('state').textContent='Espace de stockage insuffisant.'}
  }
  $('lyrics').onchange=async e=>{
  try{
@@ -1687,7 +1702,7 @@ function start(i){
 const score=()=>String(points).replace('.',',')+' / '+String(round.length*1.5).replace('.',',')
 function ask(){
  let x=round[index],excerpt=available(x,mode)
- frame(labels[mode],'<div class="rline"><span>'+(index+1)+' / '+round.length+'</span><b>'+score()+'</b></div><progress max="'+round.length+'" value="'+(index+1)+'"></progress><p>'+(excerpt?'Paroles':'Couplet original · indice')+'</p><blockquote id="clue"></blockquote><form id="guess" autocomplete="off"><input aria-label="Titre" placeholder="Titre" maxlength="100" id="rt"><input aria-label="Interprète" placeholder="Interprète" maxlength="100" id="ra"><button class="go">Valider</button><button class="link" type="button" id="pass">Passer</button></form><section aria-live="polite" id="reviewSong"></section>',true)
+ frame(labels[mode],'<div class="rline"><span>'+(index+1)+' / '+round.length+'</span><b>'+score()+'</b></div><progress max="'+round.length+'" value="'+(index+1)+'"></progress><p>'+(excerpt?(mode===5?'Traduction':'Paroles exactes'):'Indice inventé')+'</p><blockquote id="clue"></blockquote><form id="guess" autocomplete="off"><input aria-label="Titre" placeholder="Titre" maxlength="100" id="rt"><input aria-label="Interprète" placeholder="Interprète" maxlength="100" id="ra"><button class="go">Valider</button><button class="link" type="button" id="pass">Passer</button></form><section aria-live="polite" id="reviewSong"></section>',true)
  const verse=excerpt||x[mode===5?4:3]
  const titleWords=norm(x[1].split(' (')[0]).split(' ')
  const tokens=[...verse.matchAll(/[\p{L}\p{N}]+/gu)]
